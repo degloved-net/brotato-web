@@ -1,5 +1,5 @@
 diff --git a/ui/menus/pages/main_menu.gd b/ui/menus/pages/main_menu.gd
-index 06be4359..bf69dd44 100644
+index 06be435..bf69dd4 100644
 --- a/ui/menus/pages/main_menu.gd
 +++ b/ui/menus/pages/main_menu.gd
 @@ -19,6 +19,7 @@ onready var profile_button = $"%ProfileButton"
@@ -30,10 +30,10 @@ index 06be4359..bf69dd44 100644
  	emit_signal("mods_button_pressed")
  
 diff --git a/ui/menus/pages/main_menu.tscn b/ui/menus/pages/main_menu.tscn
-index 18639d33..164486d8 100644
+index 2777848..4bf6ee9 100644
 --- a/ui/menus/pages/main_menu.tscn
 +++ b/ui/menus/pages/main_menu.tscn
-@@ -151,6 +151,19 @@ size_flags_horizontal = 8
+@@ -156,13 +156,26 @@ size_flags_horizontal = 8
  custom_constants/separation = 25
  alignment = 2
  
@@ -53,17 +53,16 @@ index 18639d33..164486d8 100644
  [node name="ModsButton" type="Button" parent="MarginContainer/VBoxContainer/HBoxContainer/ButtonsRight"]
  unique_name_in_owner = true
  margin_left = 423.0
-@@ -158,7 +171,7 @@ margin_top = 142.0
  margin_right = 698.0
- margin_bottom = 207.0
+ margin_bottom = 65.0
  focus_neighbour_left = NodePath("../../ButtonsLeft/StartButton")
 -focus_neighbour_top = NodePath("../CreditsButton")
 +focus_neighbour_top = NodePath("../GitHubReleasesButton")
  focus_neighbour_right = NodePath("../../ButtonsLeft/StartButton")
  size_flags_horizontal = 8
  text = "MENU_MODS"
-@@ -210,7 +223,7 @@ margin_right = 698.0
- margin_bottom = 567.0
+@@ -214,7 +227,7 @@ margin_right = 698.0
+ margin_bottom = 425.0
  focus_neighbour_left = NodePath("../../ButtonsLeft/OptionsButton")
  focus_neighbour_right = NodePath("../../ButtonsLeft/OptionsButton")
 -focus_neighbour_bottom = NodePath("../ModsButton")
@@ -71,7 +70,7 @@ index 18639d33..164486d8 100644
  size_flags_horizontal = 8
  text = "MENU_CREDITS"
  align = 0
-@@ -260,6 +273,7 @@ align = 2
+@@ -336,6 +349,7 @@ align = 1
  [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/ButtonsLeft/ProfileButton" to="." method="_on_ProfileButton_pressed"]
  [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/ButtonsLeft/CodexButton" to="." method="_on_CodexButton_pressed"]
  [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/ButtonsLeft/OptionsButton" to="." method="_on_OptionsButton_pressed"]

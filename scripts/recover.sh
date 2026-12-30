@@ -106,6 +106,9 @@ case "$version" in
         ;;
 esac
 
+# The recovered csv can miss keys; keep the game's compiled translations instead.
+rm -f -- "$project/resources/translations/translations.csv" "$project/resources/translations/translations.csv.import"
+
 # The editor doesn't read plugin overrides from web.cfg.
 sed -i '/^\[editor_plugins\]$/,/^\[.*\]$/ s/^enabled=.*/enabled=[]/' "$project/project.godot"
 

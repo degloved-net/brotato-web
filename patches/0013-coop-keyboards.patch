@@ -1,0 +1,130 @@
+diff --git a/singletons/coop_service.gd b/singletons/coop_service.gd
+index 77dc7344..3ad8902a 100644
+--- a/singletons/coop_service.gd
++++ b/singletons/coop_service.gd
+@@ -96,7 +96,8 @@ func _input(event: InputEvent) -> void :
+ 		
+ 		pass
+ 	else:
+-		if event.is_action_pressed("ui_accept_%s" % device_to_add) and not _hold_timers.has(device_to_add):
++		var action = "ui_accept_%s" % device_to_add
++		if InputMap.has_action(action) and event.is_action_pressed(action) and not _hold_timers.has(device_to_add):
+ 			
+ 			_hold_timers[device_to_add] = 0.0
+ 			set_process(true)
+@@ -223,6 +224,12 @@ func is_player_using_gamepad(player_index: int) -> bool:
+ 	return get_player_input_type(player_index) != PlayerType.KEYBOARD_AND_MOUSE
+ 
+ 
++func get_keyboard_join_icons() -> Array:
++	if is_device_assigned(KEYBOARD_REMAPPED_DEVICE_ID):
++		return []
++	return [keyboard_ui_accept_icon]
++
++
+ func get_player_key_texture(action: String, player_index: int) -> Texture:
+ 	if player_index < 0 or player_index >= len(connected_players):
+ 		var device = UIService.current_device
+diff --git a/ui/menus/shop/coop_join_instructions.gd b/ui/menus/shop/coop_join_instructions.gd
+index 475d647a..0f6dbe9e 100644
+--- a/ui/menus/shop/coop_join_instructions.gd
++++ b/ui/menus/shop/coop_join_instructions.gd
+@@ -9,7 +9,7 @@ onready var _label1 = $"%Label1"
+ onready var _label2 = $"%Label2"
+ onready var _label3 = $"%Label3"
+ onready var _texture_rect = $"%TextureRect"
+-onready var _texture_rect2 = $"%TextureRect2"
++onready var _keyboard_keys = $"%KeyboardKeys"
+ 
+ 
+ func _ready():
+@@ -28,8 +28,9 @@ func _ready():
+ 	
+ 	add_constant_override("separation", get_constant("separation") * texture_size / DEFAULT_TEXTURE_SIZE)
+ 
+-	for texture_rect in [_texture_rect, _texture_rect2]:
+-		texture_rect.rect_min_size = Vector2(texture_size, texture_size)
++	_texture_rect.rect_min_size = Vector2(texture_size, texture_size)
++	CoopService.connect("connected_players_updated", self, "_update_keyboard_keys")
++	_update_keyboard_keys()
+ 	var text = tr("COOP_HOLD_TO_JOIN")
+ 	text = text.replace("{1}", "{0}")
+ 	var split = text.split("{0}")
+@@ -44,7 +45,7 @@ func _ready():
+ 
+ 		if not show_keyboard:
+ 			_label2.hide()
+-			_texture_rect2.hide()
++			_keyboard_keys.hide()
+ 		return
+ 		
+ 	_label1.text = split[0].strip_edges()
+@@ -55,7 +56,24 @@ func _ready():
+ 
+ 	if not show_keyboard:
+ 		_label2.hide()
+-		_texture_rect2.hide()
++		_keyboard_keys.hide()
++
++
++func _update_keyboard_keys(_players = []) -> void:
++	for child in _keyboard_keys.get_children():
++		_keyboard_keys.remove_child(child)
++		child.queue_free()
++	var icons = CoopService.get_keyboard_join_icons()
++	_keyboard_keys.columns = min(2, max(1, icons.size()))
++	for texture in icons:
++		var icon = TextureRect.new()
++		icon.texture = texture
++		icon.rect_min_size = Vector2(texture_size, texture_size) * 1.5
++		icon.expand = true
++		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
++		_keyboard_keys.add_child(icon)
++	_keyboard_keys.visible = show_keyboard and not icons.empty()
++	_label2.visible = _keyboard_keys.visible
+ 
+ 
+ func _process(_increment: float) -> void :
+@@ -69,10 +87,5 @@ func _process(_increment: float) -> void :
+ 
+ 		show_keyboard = OS_Seaven.has_keyboard()
+ 
+-		if show_keyboard:
+-			_label2.show()
+-			_texture_rect2.show()
+-		else:
+-			_label2.hide()
+-			_texture_rect2.hide()
++		_update_keyboard_keys()
+ 
+diff --git a/ui/menus/shop/coop_join_instructions.tscn b/ui/menus/shop/coop_join_instructions.tscn
+index 2f2b2994..ed2badf0 100644
+--- a/ui/menus/shop/coop_join_instructions.tscn
++++ b/ui/menus/shop/coop_join_instructions.tscn
+@@ -2,7 +2,6 @@
+ 
+ [ext_resource path="res://resources/themes/base_theme.tres" type="Theme" id=1]
+ [ext_resource path="res://ui/menus/global/key_positional_down.png" type="Texture" id=2]
+-[ext_resource path="res://ui/menus/global/key_space.png" type="Texture" id=3]
+ [ext_resource path="res://ui/menus/shop/coop_join_instructions.gd" type="Script" id=4]
+ [ext_resource path="res://ui/menus/global/key_switch_positional_right.png" type="Texture" id=5]
+ 
+@@ -39,16 +38,10 @@ margin_right = 210.0
+ margin_bottom = 47.0
+ text = "or"
+ 
+-[node name="TextureRect2" type="TextureRect" parent="."]
++[node name="KeyboardKeys" type="GridContainer" parent="."]
+ unique_name_in_owner = true
+-margin_left = 223.0
+-margin_right = 273.0
+-margin_bottom = 50.0
+-rect_min_size = Vector2( 50, 50 )
+-size_flags_horizontal = 4
+ size_flags_vertical = 4
+-texture = ExtResource( 3 )
+-expand = true
++columns = 2
+ 
+ [node name="Label3" type="Label" parent="."]
+ unique_name_in_owner = true

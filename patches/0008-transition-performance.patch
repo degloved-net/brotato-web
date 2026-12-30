@@ -1,5 +1,5 @@
 diff --git a/effects/items/convert_stat_effect.gd b/effects/items/convert_stat_effect.gd
-index 537d9659..886086ec 100644
+index 537d965..886086e 100644
 --- a/effects/items/convert_stat_effect.gd
 +++ b/effects/items/convert_stat_effect.gd
 @@ -6,7 +6,7 @@ export(float) var pct_converted = 1.0
@@ -12,7 +12,7 @@ index 537d9659..886086ec 100644
  static func get_id() -> String:
  	return "convert_stat"
 diff --git a/singletons/menu_data.gd b/singletons/menu_data.gd
-index 0c17e27e..5fa3e132 100644
+index 0c17e27..5fa3e13 100644
 --- a/singletons/menu_data.gd
 +++ b/singletons/menu_data.gd
 @@ -10,3 +10,41 @@ var shop_scene: String = "res://ui/menus/shop/shop.tscn"
@@ -58,10 +58,10 @@ index 0c17e27e..5fa3e132 100644
 +			push_warning("Could not warm scene: " + _web_scene_path + " (" + str(error) + ")")
 +			_web_scene_loader = null
 diff --git a/singletons/progress_data_loader_beta.gd b/singletons/progress_data_loader_beta.gd
-index cf930cba..7f4845dd 100644
+index fb2c484..f6bef30 100644
 --- a/singletons/progress_data_loader_beta.gd
 +++ b/singletons/progress_data_loader_beta.gd
-@@ -445,8 +445,7 @@ func _load_backups(basename: String, previous_path: String, is_run_save: bool =
+@@ -448,8 +448,7 @@ func _load_backups(basename: String, previous_path: String, is_run_save: bool =
  		load_progress_save_file(backup_paths[next_index])
  
  func save() -> void :
@@ -71,7 +71,7 @@ index cf930cba..7f4845dd 100644
  	var string_profile_id = String(profile_id)
  	save_content("dlc2p0save_v3_" + string_profile_id, save_path, _tmp_path, save_object_without_run_state)
  	save_content("dlc2p0run_v3_" + string_profile_id, run_save_path, _tmp_run_save_path, {
-@@ -542,8 +541,8 @@ func save_content(basename: String, path: String, tmp_path: String, content: Dic
+@@ -545,8 +544,8 @@ func save_content(basename: String, path: String, tmp_path: String, content: Dic
  				return
  
  
@@ -82,7 +82,7 @@ index cf930cba..7f4845dd 100644
  		"zones_unlocked": zones_unlocked, 
  		"characters_unlocked": characters_unlocked, 
  		"upgrades_unlocked": upgrades_unlocked, 
-@@ -554,7 +553,6 @@ func get_save_object() -> Dictionary:
+@@ -557,7 +556,6 @@ func get_save_object() -> Dictionary:
  		"difficulties_unlocked": difficulties_unlocked_serialized, 
  		"inactive_mods": inactive_mods, 
  		"read_announcements": read_announcements, 
@@ -90,7 +90,7 @@ index cf930cba..7f4845dd 100644
  		"data": data, 
  		"killed_enemies": killed_enemies, 
  		"killed_by_enemies": killed_by_enemies, 
-@@ -563,6 +561,9 @@ func get_save_object() -> Dictionary:
+@@ -567,6 +565,9 @@ func get_save_object() -> Dictionary:
  		"show_main_title_beta_save_warning_popup": show_main_title_beta_save_warning_popup, 
  		"version": 3
  	}
@@ -101,10 +101,10 @@ index cf930cba..7f4845dd 100644
  
  func serialize_run_state(state: Dictionary) -> Dictionary:
 diff --git a/singletons/progress_data_loader_v3.gd b/singletons/progress_data_loader_v3.gd
-index f74e4046..65f582e9 100644
+index 3f9ed26..a656aba 100644
 --- a/singletons/progress_data_loader_v3.gd
 +++ b/singletons/progress_data_loader_v3.gd
-@@ -462,8 +462,7 @@ func _load_backups(basename: String, previous_path: String, is_run_save: bool =
+@@ -465,8 +465,7 @@ func _load_backups(basename: String, previous_path: String, is_run_save: bool =
  
  
  func save() -> void :
@@ -114,7 +114,7 @@ index f74e4046..65f582e9 100644
  	var string_profile_id = String(profile_id)
  	save_content("save_v3_" + string_profile_id, save_path, _tmp_path, save_object_without_run_state)
  	save_content("run_v3_" + string_profile_id, run_save_path, _tmp_run_save_path, {
-@@ -565,8 +564,8 @@ func save_content(basename: String, path: String, tmp_path: String, content: Dic
+@@ -568,8 +567,8 @@ func save_content(basename: String, path: String, tmp_path: String, content: Dic
  					return
  
  
@@ -125,7 +125,7 @@ index f74e4046..65f582e9 100644
  		"zones_unlocked": zones_unlocked, 
  		"characters_unlocked": characters_unlocked, 
  		"upgrades_unlocked": upgrades_unlocked, 
-@@ -577,7 +576,6 @@ func get_save_object() -> Dictionary:
+@@ -580,7 +579,6 @@ func get_save_object() -> Dictionary:
  		"difficulties_unlocked": difficulties_unlocked_serialized, 
  		"inactive_mods": inactive_mods, 
  		"read_announcements": read_announcements, 
@@ -133,8 +133,8 @@ index f74e4046..65f582e9 100644
  		"data": data, 
  		"killed_enemies": killed_enemies, 
  		"killed_by_enemies": killed_by_enemies, 
-@@ -585,6 +583,9 @@ func get_save_object() -> Dictionary:
- 		"deactivated_update_data": deactivated_update_data, 
+@@ -589,6 +587,9 @@ func get_save_object() -> Dictionary:
+ 		"deactivated_dlc_stats": deactivated_dlc_stats, 
  		"version": 3
  	}
 +	if include_run_state:
@@ -144,7 +144,7 @@ index f74e4046..65f582e9 100644
  
  func serialize_run_state(state: Dictionary) -> Dictionary:
 diff --git a/ui/hud/ui_better_tab_container.gd b/ui/hud/ui_better_tab_container.gd
-index 29c85c20..b3cbe851 100644
+index 29c85c2..b3cbe85 100644
 --- a/ui/hud/ui_better_tab_container.gd
 +++ b/ui/hud/ui_better_tab_container.gd
 @@ -13,6 +13,8 @@ var _focus_emulator: FocusEmulator

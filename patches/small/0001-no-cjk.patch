@@ -1,0 +1,75 @@
+--- a/export_presets.cfg
++++ b/export_presets.cfg
+@@ -49,7 +49,7 @@
+ custom_features="web,lite"
+ export_filter="all_resources"
+ include_filter="web.cfg,override.cfg,mods-unpacked/**"
+-exclude_filter="*.wav,*.mp3,*.ogg,*.sample,*.mp3str,*.oggstr"
++exclude_filter="*.wav,*.mp3,*.ogg,*.sample,*.mp3str,*.oggstr,*.ja.translation,*.ko.translation,*.zh.translation,*.zh_TW.translation,*.zh_Hans_CN.translation,*.zh_Hant_TW.translation,*.icns,*.ico"
+ export_path=""
+ script_export_mode=0
+ script_encryption_key=""
+@@ -71,7 +71,7 @@
+ custom_features="web,threads,lite"
+ export_filter="all_resources"
+ include_filter="web.cfg,override.cfg,mods-unpacked/**"
+-exclude_filter="*.wav,*.mp3,*.ogg,*.sample,*.mp3str,*.oggstr"
++exclude_filter="*.wav,*.mp3,*.ogg,*.sample,*.mp3str,*.oggstr,*.ja.translation,*.ko.translation,*.zh.translation,*.zh_TW.translation,*.zh_Hans_CN.translation,*.zh_Hant_TW.translation,*.icns,*.ico"
+ export_path=""
+ script_export_mode=0
+ script_encryption_key=""
+--- a/project.godot
++++ b/project.godot
+@@ -3669,8 +3669,8 @@ debug_freeze={
+ [locale]
+ 
+ test="en"
+-translations=PoolStringArray( "res://resources/translations/translations.de.translation", "res://resources/translations/translations.en.translation", "res://resources/translations/translations.es.translation", "res://resources/translations/translations.fr.translation", "res://resources/translations/translations.ja.translation", "res://resources/translations/translations.ko.translation", "res://resources/translations/translations.pl.translation", "res://resources/translations/translations.pt.translation", "res://resources/translations/translations.ru.translation", "res://resources/translations/translations.it.translation", "res://resources/translations/translations.tr.translation", "res://resources/translations/translations.zh.translation", "res://resources/translations/translations.zh_TW.translation" )
+-locale_filter=[ 1, [ "de", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", "ru", "tr", "zh", "zh_TW" ] ]
++translations=PoolStringArray( "res://resources/translations/translations.de.translation", "res://resources/translations/translations.en.translation", "res://resources/translations/translations.es.translation", "res://resources/translations/translations.fr.translation", "res://resources/translations/translations.pl.translation", "res://resources/translations/translations.pt.translation", "res://resources/translations/translations.ru.translation", "res://resources/translations/translations.it.translation", "res://resources/translations/translations.tr.translation" )
++locale_filter=[ 1, [ "de", "en", "es", "fr", "it", "pl", "pt", "ru", "tr" ] ]
+ translation_remaps={
+ 
+ }
+--- a/singletons/progress_data.gd
++++ b/singletons/progress_data.gd
+@@ -15,7 +15,7 @@ const DLC_1_APP_ID = 2868390
+ var smallest_text_font = preload("res://resources/fonts/actual/base/font_smallest_text.tres")
+ 
+ var languages = [
+-	"en", "fr", "zh", "zh_TW", "ja", "ko", "ru", "pl", "es", "pt", "de", "tr", "it"
++	"en", "fr", "ru", "pl", "es", "pt", "de", "tr", "it"
+ ]
+ 
+ var current_profile_id: = 0
+@@ -161,7 +161,7 @@ func init_settings() -> void :
+ 	settings.merge(init_general_options())
+ 	settings.merge(init_gameplay_options())
+ 	settings.merge(init_accessibilities_options())
+-	settings.language = Platform.get_language()
++	settings.language = _get_supported_language(Platform.get_language())
+ 
+ func check_settings_version() -> void :
+ 	if settings["version"] == VERSION:
+@@ -1130,6 +1130,7 @@ func set_max_selectable_difficulty() -> void :
+ func apply_settings() -> void :
+ 	_apply_sounds_settings()
+ 
++	settings.language = _get_supported_language(settings.language)
+ 	TranslationServer.set_locale(settings.language)
+ 
+ 	if OS.get_name() != "HTML5" and not DebugService.no_fullscreen_on_launch:
+@@ -1319,6 +1320,13 @@ func get_profile_stats() -> Array:
+ 			result.push_back(stats)
+ 	return result
+ 
++func _get_supported_language(language: String) -> String:
++	language = language.replace("-", "_")
++	if language in languages:
++		return language
++	language = language.split("_")[0]
++	return language if language in languages else "en"
++
+ func change_language(new_language: String) -> void :
+ 	if not new_language in languages:
+ 		printerr("Language %s is not a valid language option" % new_language)

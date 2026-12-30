@@ -1,14 +1,18 @@
 function loadSplitPck(engine, manifest) {
+    const packFile = manifest.file || 'index.pck';
+    if (!/^index\.(pck|pcz)$/.test(packFile)) {
+        throw new Error('invalid pack filename');
+    }
     const preload = engine.preloadFile;
 
     engine.preloadFile = async function (file, path) {
-        if (file !== 'index.pck') {
+        if (file !== packFile) {
             return preload.call(this, file, path);
         }
 
         if (!Number.isSafeInteger(manifest.size) || manifest.size <= 0 ||
             !Array.isArray(manifest.parts) || manifest.parts.length === 0) {
-            throw new Error('invalid pck manifest');
+            throw new Error('invalid pack manifest');
         }
 
         const pack = new Uint8Array(manifest.size);
@@ -16,10 +20,10 @@ function loadSplitPck(engine, manifest) {
         let offset = 0;
 
         for (const part of manifest.parts) {
-            if (!/^index\.pck\.part-\d{4}$/.test(part.file) ||
+            if (!/^index\.(pck|pcz)\.part-\d{4}$/.test(part.file) || !part.file.startsWith(packFile + '.part-') ||
                 !Number.isSafeInteger(part.size) || part.size <= 0 ||
                 part.size > 20000000 || offset + part.size > pack.length) {
-                throw new Error('invalid pck part');
+                throw new Error('invalid pack part');
             }
 
             const download = await fetch(part.file);
@@ -49,7 +53,7 @@ function loadSplitPck(engine, manifest) {
         }
 
         if (offset !== pack.length) {
-            throw new Error('incomplete pck manifest');
+            throw new Error('incomplete pack manifest');
         }
         return preload.call(this, pack.buffer, path || file);
     };

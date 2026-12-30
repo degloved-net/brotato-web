@@ -10,10 +10,6 @@ shopt -s nullglob
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 chunk_size=786432
-if (( $# )); then
-    echo 'run without arguments' >&2
-    exit 1
-fi
 for tool in gzip base64 sha256sum jq; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "missing tool: $tool" >&2
@@ -40,10 +36,15 @@ require_once() {
     fi
 }
 
-presets=(web)
-if [[ -d "$root/build/web-lite" ]]; then presets+=(web-lite); fi
+if (( $# )); then
+    presets=("$@")
+else
+    presets=(web)
+    if [[ -d "$root/build/web-lite" ]]; then presets+=(web-lite); fi
+fi
 
 for name in "${presets[@]}"; do
+    [[ "$name" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || fail "bad build name: $name"
     folder="$root/build/$name"
     [[ -s "$folder/index.html" ]] || fail "missing build: $name; run scripts/build.sh"
     temporary="$(mktemp -d "$root/build/.single-file-$name.XXXXXX")"
@@ -59,6 +60,8 @@ for name in "${presets[@]}"; do
         fail "unsupported export: $name; turn off threads, extensions and pwa"
     fi
 
+    pack="$(jq -er '.mainPack // "index.pck"' <<< "$config")"
+    [[ "$pack" =~ ^index\.(pck|pcz)$ ]] || fail "unsupported pack: $pack"
     manifest="$(sed -nE 's/^loadSplitPck\(engine, (\{.*\})\);$/\1/p' "$temporary/shell.html")"
     awk '
         /^function loadSplitPck\(engine, manifest\) \{$/ { dropping = 1; blocks++ }
@@ -147,7 +150,7 @@ for name in "${presets[@]}"; do
     output="$temporary/index.html"
     cat -- "$temporary/before.html" > "$output"
     files='{}'
-    for asset in index.wasm index.pck; do
+    for asset in index.wasm "$pack"; do
         size="$(jq -er --arg asset "$asset" '.fileSizes[$asset] | select(type == "number" and . > 0 and . == floor and . <= 9007199254740991)' <<< "$config")" ||
             fail "bad file size: $folder/$asset"
         paths=()
@@ -157,9 +160,9 @@ for name in "${presets[@]}"; do
             paths+=("$folder/$asset")
             sizes+=("$size")
             hashes+=('')
-        elif [[ "$asset" == index.pck && -n "$manifest" ]]; then
-            jq -e --argjson size "$size" '
-                .size == $size and (.parts | type == "array" and length > 0) and
+        elif [[ "$asset" == "$pack" && -n "$manifest" ]]; then
+            jq -e --argjson size "$size" --arg pack "$pack" '
+                (.file // "index.pck") == $pack and .size == $size and (.parts | type == "array" and length > 0) and
                 all(.parts[]; (.file | type == "string") and
                     (.size | type == "number" and . > 0 and . <= 20000000 and . == floor) and
                     (.sha256 | type == "string" and test("^[0-9a-f]{64}$"))) and
@@ -168,7 +171,7 @@ for name in "${presets[@]}"; do
             jq -r '.parts[] | [.file, .size, .sha256] | @tsv' <<< "$manifest" > "$temporary/parts"
             part_index=0
             while IFS=$'\t' read -r file part_size hash; do
-                printf -v expected 'index.pck.part-%04d' "$part_index"
+                printf -v expected '%s.part-%04d' "$pack" "$part_index"
                 [[ "$file" == "$expected" ]] || fail "bad pack filename: $file"
                 paths+=("$folder/$file")
                 sizes+=("$part_size")

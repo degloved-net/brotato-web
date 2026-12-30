@@ -1,8 +1,50 @@
+diff --git a/extensions/singletons/coop_service.gd b/extensions/singletons/coop_service.gd
+--- a/extensions/singletons/coop_service.gd
++++ b/extensions/singletons/coop_service.gd
+@@ -47,9 +47,12 @@
+ 	if event is InputEventKey and DebugService.coop_multiple_keyboard_inputs:
+ 		device_to_add = -1
+ 		for debug_device in range(FIRST_DEBUG_DEVICE_ID, FIRST_DEBUG_DEVICE_ID + DEBUG_DEVICE_COUNT):
+-			if event.is_action_pressed("ui_accept_%s" % debug_device):
++			var action = "ui_accept_%s" % debug_device
++			if InputMap.has_action(action) and not is_device_assigned(debug_device) and event.is_action_pressed(action):
+ 				device_to_add = debug_device
+ 				break
++		if device_to_add < 0:
++			return
+ 
+ 
+ 	if Utils.on_nintendo_nx_or_ounce:
+@@ -58,7 +61,24 @@
+ 		if device_to_add >= 0 and event.is_action_pressed("ui_accept_%s" % device_to_add) and not _hold_timers.has(device_to_add):
+ 			_hold_timers[device_to_add] = 0.0
+ 			set_process(true)
+-func get_player_input_arr(player_index: int) -> int:
++func get_keyboard_join_icons() -> Array:
++	if not DebugService.coop_multiple_keyboard_inputs:
++		return .get_keyboard_join_icons()
++	var textures = {KEY_E: wasd["accept"], KEY_PAGEUP: arrows["accept"], KEY_O: ijkl["accept"], KEY_Y: tfgh["accept"]}
++	var icons = []
++	for device in range(FIRST_DEBUG_DEVICE_ID, FIRST_DEBUG_DEVICE_ID + DEBUG_DEVICE_COUNT):
++		var action = "ui_accept_%s" % device
++		if is_device_assigned(device) or not InputMap.has_action(action):
++			continue
++		for event in InputMap.get_action_list(action):
++			if event is InputEventKey:
++				var key = event.physical_scancode if event.physical_scancode != 0 else event.scancode
++				if textures.has(key):
++					icons.append(textures[key])
++					break
++	return icons
++
++func get_player_input_arr(player_index: int) -> Array:
+ 	return connected_players[player_index]
+ func get_player_key_texture(action: String, player_index: int) -> Texture:
+ 	if player_index < 0 or player_index >= len(connected_players):
 diff --git a/extensions/singletons/input_service.gd b/extensions/singletons/input_service.gd
-index c8fb61dd..c8ae61ba 100644
 --- a/extensions/singletons/input_service.gd
 +++ b/extensions/singletons/input_service.gd
-@@ -11,17 +11,6 @@ func _has_duplicates(arr:Array) -> bool:
+@@ -11,17 +11,6 @@
  		seen[v] = true
  	return false
  
@@ -20,20 +62,10 @@ index c8fb61dd..c8ae61ba 100644
  func _copy_device_actions():
  	_set_bug_report_key()
  
-@@ -78,7 +67,7 @@ func _copy_device_actions():
- 
- 		var debug_key_mappings
- 
--		if config.data["enable TFGH (RESTART TO APPLY)"] == true:
-+		if config == null or config.data.get("enable TFGH (RESTART TO APPLY)", true):
- 			debug_key_mappings = {
- 				KEY_W: [debug_device_id + wasd, "up"], 
- 				KEY_A: [debug_device_id + wasd, "left"], 
 diff --git a/mod_main.gd b/mod_main.gd
-index 059f3274..c9875132 100644
 --- a/mod_main.gd
 +++ b/mod_main.gd
-@@ -4,6 +4,11 @@ var data = ModLoaderStore.mod_data[MOD_ID]
+@@ -4,6 +4,11 @@
  var version = data.manifest.version_number
  onready var input := get_node("/root/InputService")
  func _init():
@@ -45,7 +77,7 @@ index 059f3274..c9875132 100644
  	ModLoaderLog.info("Init", MOD_ID)
  	ModLoaderMod.install_script_extension("res://mods-unpacked/Sebaman2009-MultiplePlayerKeyboards/extensions/singletons/input_service.gd")
  	ModLoaderMod.install_script_extension("res://mods-unpacked/Sebaman2009-MultiplePlayerKeyboards/extensions/singletons/coop_service.gd")
-@@ -30,8 +35,11 @@ func _ready():
+@@ -27,8 +32,11 @@
  	call_deferred("_config")
  	register_input()
  func _config()-> void:
@@ -57,8 +89,8 @@ index 059f3274..c9875132 100644
  		ModLoaderLog.info("Connect setting_changed", MOD_ID)
  		ModsConfigInterface.connect("setting_changed", self, "setting_changed")
  	var config = ModLoaderConfig.get_config(MOD_ID, version)
-@@ -55,6 +63,8 @@ func _config()-> void:
- 			config = ModLoaderConfig.create_config(MOD_ID, version, {})
+@@ -59,6 +67,8 @@
+ 		input.disable_gamepad_movement()
  
  func setting_changed(setting_name, value, _mod_nammod_namee)->void:
 +	if _mod_nammod_namee != MOD_ID:

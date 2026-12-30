@@ -1,0 +1,49 @@
+diff --git a/export_presets.cfg b/export_presets.cfg
+index f8ae903a..b8da9f50 100644
+--- a/export_presets.cfg
++++ b/export_presets.cfg
+@@ -11,6 +11,7 @@ script_export_mode=0
+ script_encryption_key=""
+ 
+ [preset.0.options]
++custom_template/release="../../.tools/templates/web_nothreads_release.zip"
+ variant/export_type=0
+ vram_texture_compression/for_desktop=true
+ vram_texture_compression/for_mobile=false
+@@ -32,6 +33,7 @@ script_export_mode=0
+ script_encryption_key=""
+ 
+ [preset.1.options]
++custom_template/release="../../.tools/templates/web_release.zip"
+ variant/export_type=1
+ vram_texture_compression/for_desktop=true
+ vram_texture_compression/for_mobile=false
+@@ -53,6 +55,7 @@ script_export_mode=0
+ script_encryption_key=""
+ 
+ [preset.2.options]
++custom_template/release="../../.tools/templates/web_nothreads_release.zip"
+ variant/export_type=0
+ vram_texture_compression/for_desktop=true
+ vram_texture_compression/for_mobile=false
+@@ -74,6 +77,7 @@ script_export_mode=0
+ script_encryption_key=""
+ 
+ [preset.3.options]
++custom_template/release="../../.tools/templates/web_release.zip"
+ variant/export_type=1
+ vram_texture_compression/for_desktop=true
+ vram_texture_compression/for_mobile=false
+diff --git a/web.cfg b/web.cfg
+--- a/web.cfg
++++ b/web.cfg
+@@ -7,5 +7,9 @@ quality/driver/driver_name="GLES2"
+ quality/driver/driver_name.HTML5="GLES2"
+ threads/thread_model=0
++misc/lossless_compression/webp_compression_level=9
+ 
+ [editor_plugins]
+ enabled=PoolStringArray( )
++
++[editor]
++convert_text_resources_to_binary_on_export=false

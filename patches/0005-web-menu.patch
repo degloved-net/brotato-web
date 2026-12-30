@@ -1,19 +1,20 @@
 diff --git a/singletons/menu_data.gd b/singletons/menu_data.gd
-index 611e5ad..dea98db 100644
+index dc472f2..0c17e27 100644
 --- a/singletons/menu_data.gd
 +++ b/singletons/menu_data.gd
-@@ -1,5 +1,5 @@
+@@ -1,6 +1,6 @@
  extends Node
  
 -var community_url: String = "https://www.blobfishgames.com/community"
 +var community_url: String = "https://discord.gg/A66shU3rJ9"
  var newsletter_url: String = "https://www.blobfishgames.com/newsletter"
  onready var more_games_url: String = Platform.get_more_games_url()
+ 
 diff --git a/ui/menus/pages/main_menu.gd b/ui/menus/pages/main_menu.gd
-index 511ea1d..07b9c7e 100644
+index 10c7b85..06be435 100644
 --- a/ui/menus/pages/main_menu.gd
 +++ b/ui/menus/pages/main_menu.gd
-@@ -13,7 +13,6 @@ onready var start_button = $"%StartButton"
+@@ -20,7 +20,6 @@ onready var start_button = $"%StartButton"
  onready var options_button = $"%OptionsButton"
  onready var codex_button = $"%CodexButton"
  onready var mods_button = $"%ModsButton"
@@ -21,7 +22,7 @@ index 511ea1d..07b9c7e 100644
  
  
  onready var more_games_button = $"%MoreGamesButton"
-@@ -77,8 +76,6 @@ func _process(_delta: float) -> void :
+@@ -84,8 +83,6 @@ func _process(_delta: float) -> void :
  		start_button.focus_neighbour_right = path_left_right
  		options_button.focus_neighbour_left = path_left_right
  		options_button.focus_neighbour_right = path_left_right
@@ -30,7 +31,7 @@ index 511ea1d..07b9c7e 100644
  
  		var menu_gameplay_options = get_parent().find_node("MenuGameplayOptions")
  		if menu_gameplay_options != null:
-@@ -130,8 +127,6 @@ func refresh_menu() -> void :
+@@ -137,8 +134,6 @@ func refresh_menu() -> void :
  		start_button.focus_neighbour_right = path_left_right
  		options_button.focus_neighbour_left = path_left_right
  		options_button.focus_neighbour_right = path_left_right
@@ -39,7 +40,7 @@ index 511ea1d..07b9c7e 100644
  
  func setup_menu() -> void :
  	refresh_menu()
-@@ -151,32 +146,16 @@ func setup_menu() -> void :
+@@ -158,32 +153,16 @@ func setup_menu() -> void :
  		start_button.focus_neighbour_top = ""
  
  		if Utils.is_on_console():
@@ -76,7 +77,7 @@ index 511ea1d..07b9c7e 100644
  
  
  func setup_console_no_dlc_menu() -> void :
-@@ -235,8 +214,8 @@ func setup_dlc_desktop_menu() -> void :
+@@ -242,8 +221,8 @@ func setup_dlc_desktop_menu() -> void :
  		right_container.add_child(codex_button)
  		codex_button.size_flags_horizontal = 8
  
@@ -87,7 +88,7 @@ index 511ea1d..07b9c7e 100644
  
  	codex_button.focus_neighbour_left = options_button.get_path()
  	codex_button.focus_neighbour_right = options_button.get_path()
-@@ -349,11 +328,6 @@ func _on_CommunityButton_pressed() -> void :
+@@ -356,11 +335,6 @@ func _on_CommunityButton_pressed() -> void :
  	var _error = OS.shell_open(MenuData.community_url)
  
  
@@ -100,10 +101,10 @@ index 511ea1d..07b9c7e 100644
  	var _error = OS.shell_open(MenuData.newsletter_url)
  
 diff --git a/ui/menus/pages/main_menu.tscn b/ui/menus/pages/main_menu.tscn
-index 865ad95..80f698b 100644
+index edf207b..2777848 100644
 --- a/ui/menus/pages/main_menu.tscn
 +++ b/ui/menus/pages/main_menu.tscn
-@@ -65,7 +65,6 @@ margin_right = 332.0
+@@ -71,7 +71,6 @@ margin_right = 332.0
  margin_bottom = 80.0
  rect_min_size = Vector2( 0, 80 )
  focus_neighbour_left = NodePath("../../ButtonsRight/ModsButton")
@@ -111,7 +112,7 @@ index 865ad95..80f698b 100644
  focus_neighbour_right = NodePath("../../ButtonsRight/ModsButton")
  text = "MENU_RESUME"
  align = 0
-@@ -127,19 +126,6 @@ align = 0
+@@ -142,19 +141,6 @@ align = 0
  expand_icon = true
  script = ExtResource( 5 )
  
@@ -129,9 +130,9 @@ index 865ad95..80f698b 100644
 -script = ExtResource( 5 )
 -
  [node name="EmptySpace" type="ColorRect" parent="MarginContainer/VBoxContainer/HBoxContainer"]
- margin_left = 1138.0
- margin_right = 1138.0
-@@ -202,7 +188,7 @@ margin_bottom = 402.0
+ margin_left = 1160.0
+ margin_right = 1160.0
+@@ -216,7 +202,7 @@ margin_bottom = 335.0
  focus_neighbour_left = NodePath("../../ButtonsLeft/OptionsButton")
  focus_neighbour_right = NodePath("../../ButtonsLeft/OptionsButton")
  size_flags_horizontal = 8
@@ -140,10 +141,10 @@ index 865ad95..80f698b 100644
  align = 0
  script = ExtResource( 5 )
  
-@@ -212,8 +198,8 @@ margin_left = 376.0
- margin_top = 502.0
+@@ -226,8 +212,8 @@ margin_left = 376.0
+ margin_top = 360.0
  margin_right = 698.0
- margin_bottom = 567.0
+ margin_bottom = 425.0
 -focus_neighbour_left = NodePath("../../ButtonsLeft/QuitButton")
 -focus_neighbour_right = NodePath("../../ButtonsLeft/QuitButton")
 +focus_neighbour_left = NodePath("../../ButtonsLeft/OptionsButton")
@@ -151,7 +152,7 @@ index 865ad95..80f698b 100644
  focus_neighbour_bottom = NodePath("../ModsButton")
  size_flags_horizontal = 8
  text = "MENU_CREDITS"
-@@ -263,7 +249,6 @@ align = 2
+@@ -350,7 +336,6 @@ align = 1
  [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/ButtonsLeft/ProfileButton" to="." method="_on_ProfileButton_pressed"]
  [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/ButtonsLeft/CodexButton" to="." method="_on_CodexButton_pressed"]
  [connection signal="pressed" from="MarginContainer/VBoxContainer/HBoxContainer/ButtonsLeft/OptionsButton" to="." method="_on_OptionsButton_pressed"]
